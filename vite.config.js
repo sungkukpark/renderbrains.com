@@ -6,6 +6,20 @@ function serveTracker(directory) {
     return (server) => {
         server.middlewares.use((req, res, next) => {
             const url = new URL(req.url, 'http://localhost')
+            const deck = '/translations/cedec2024-level-design-keywords'
+            if (url.pathname === deck) {
+                res.writeHead(301, { Location: deck + '/' + url.search })
+                res.end()
+                return
+            }
+            if (url.pathname === deck + '/') {
+                const file = resolve(directory(server), 'translations/cedec2024-level-design-keywords/index.html')
+                if (existsSync(file)) {
+                    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+                    res.end(readFileSync(file))
+                    return
+                }
+            }
             if (url.pathname === '/festival-tracker') {
                 res.writeHead(301, { Location: '/festival-tracker/' + url.search })
                 res.end()
